@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WIND RACER — Futuristic neon wind-zone racing game (Phase 04 Initialization)." />
+  <!-- Empty data icon prevents default /favicon.ico 404 console errors during initialization -->
+  <link rel="icon" href="data:," />
+  <title>WIND RACER | Game ID G0061</title>
+
+  <!-- Relative path to main stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Subtle ambient futuristic canvas backdrop (placeholder only, no gameplay) -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main centered initialization container -->
+  <main class="hero-container" role="main">
+    <section class="status-card" aria-labelledby="game-title">
+      <p class="eyebrow">Futuristic Wind-Zone Racing</p>
+
+      <!-- Glowing neon game title -->
+      <h1 id="game-title" class="neon-title">WIND RACER</h1>
+
+      <!-- Initialization status message -->
+      <div class="status-badge" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="init-status-text">Game Initialization Successful</span>
+      </div>
+
+      <!-- Required project metadata -->
+      <p id="project-meta" class="project-meta">Game ID G0061 | Team T033</p>
+
+      <!-- Placeholder canvas viewport notice for upcoming phases -->
+      <div class="canvas-readiness">
+        <span class="readiness-label">Canvas Engine:</span>
+        <span id="canvas-status" class="readiness-value">Checking...</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Relative path to main JavaScript entry point -->
+  <script src="js/main.js" defer></script>
+</body>
+</html>
