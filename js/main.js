@@ -1,134 +1,432 @@
 /**
- * WIND RACER — Main Entry Script (Phase 04 Initialization)
+ * WIND RACER — Phase 05 Home Screen & Menu Navigation Controller
  *
- * Responsibilities for this phase:
- *  1. Define basic project metadata.
- *  2. Verify HTML5 Canvas support and draw a static futuristic placeholder grid.
- *  3. Update initialization status on the page cleanly with zero gameplay logic.
+ * Responsibilities:
+ *  - Manage smooth screen transitions between Home and secondary screens.
+ *  - Handle Difficulty selection placeholder feedback.
+ *  - Persist Sound and Reduced Motion preferences via LocalStorage.
+ *  - Render an empty state for High Scores when no real records exist.
+ *  - Animate decorative neon wind particles on the background canvas.
  */
 
 "use strict";
 
-/**
- * Core project configuration for WIND RACER.
- */
-const GAME_CONFIG = Object.freeze({
-  title: "WIND RACER",
-  gameId: "G0061",
-  teamId: "T033",
-  phase: "04 - Project Initialization",
+const STORAGE_KEYS = Object.freeze({
+  settings: "windRacer_settings",
+  highScores: "windRacer_highScores",
+});
+
+const DEFAULT_SETTINGS = Object.freeze({
+  soundEnabled: true,
+  reducedMotion: false,
 });
 
 /**
- * Renders a subtle, static neon grid and wind-streak backdrop on the HTML Canvas
- * to verify 2D rendering readiness without starting a gameplay loop.
+ * Safely reads and parses JSON from LocalStorage.
  *
- * @param {HTMLCanvasElement | null} canvas - Target background canvas element.
- * @returns {boolean} True if the 2D canvas context initialized successfully.
+ * @template T
+ * @param {string} key - LocalStorage key name.
+ * @param {T} fallback - Value returned when missing or unreadable.
+ * @returns {T}
  */
-function renderAmbientBackdrop(canvas) {
-  if (!canvas) {
+function readStorage(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+
+/**
+ * Safely writes JSON data to LocalStorage.
+ *
+ * @param {string} key - LocalStorage key name.
+ * @param {unknown} value - Serializable value to store.
+ * @returns {boolean} True when saved successfully.
+ */
+function writeStorage(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
     return false;
+  }
+}
+
+/* ==========================================================================
+   1. Screen Navigation Controller
+   ========================================================================== */
+
+let activeScreenId = "screen-home";
+let transitionTimerId = null;
+
+/**
+ * Switches the visible screen with a smooth fade/slide transition
+ * and moves keyboard focus to the newly opened screen heading or primary button.
+ *
+ * @param {string} targetId - The ID of the target <section class="screen">.
+ */
+function navigateTo(targetId) {
+  if (!targetId || targetId === activeScreenId) {
+    return;
+  }
+
+  const currentScreen = document.getElementById(activeScreenId);
+  const nextScreen = document.getElementById(targetId);
+
+  if (!nextScreen) {
+    return;
+  }
+
+  if (transitionTimerId !== null) {
+    window.clearTimeout(transitionTimerId);
+    transitionTimerId = null;
+  }
+
+  if (currentScreen) {
+    currentScreen.classList.remove("is-active");
+    currentScreen.hidden = true;
+  }
+
+  nextScreen.hidden = false;
+  activeScreenId = targetId;
+
+  // Trigger CSS transition on the next animation frame
+  window.requestAnimationFrame(() => {
+    nextScreen.classList.add("is-active");
+  });
+
+  // Move focus cleanly for keyboard and screen-reader users
+  const focusTarget =
+    nextScreen.querySelector(".panel-title") ||
+    nextScreen.querySelector("button");
+
+  if (focusTarget) {
+    transitionTimerId = window.setTimeout(() => {
+      focusTarget.focus({ preventScroll: true });
+    }, 60);
+  }
+}
+
+/**
+ * Wires all navigation buttons and Escape-key back navigation.
+ */
+function initNavigation() {
+  const navButtons = document.querySelectorAll("[data-navigate]");
+
+  navButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const targetId = button.getAttribute("data-navigate");
+      navigateTo(targetId);
+    });
+  });
+
+  // Allow pressing Escape on secondary screens to return to Home
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && activeScreenId !== "screen-home") {
+      navigateTo("screen-home");
+    }
+  });
+}
+
+/* ==========================================================================
+   2. Play Game / Difficulty Selection
+   ========================================================================== */
+
+/**
+ * Handles selecting Easy, Medium, or Hard and shows the Phase 05 placeholder.
+ */
+function initDifficultySelection() {
+  const cards = document.querySelectorAll(".difficulty-card[data-difficulty]");
+  const banner = document.getElementById("difficulty-placeholder");
+  const bannerTitle = document.getElementById("difficulty-placeholder-title");
+
+  cards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const level = card.getAttribute("data-difficulty");
+
+      cards.forEach((item) => {
+        const isCurrent = item === card;
+        item.classList.toggle("is-selected", isCurrent);
+        item.setAttribute("aria-pressed", String(isCurrent));
+      });
+
+      if (banner && bannerTitle) {
+        bannerTitle.textContent = `${level} Mode Selected — Gameplay Coming in Later Phases`;
+        banner.hidden = false;
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   3. Settings (LocalStorage Persistence)
+   ========================================================================== */
+
+/**
+ * Loads saved settings or falls back to system reduced-motion preference.
+ *
+ * @returns {{ soundEnabled: boolean, reducedMotion: boolean }}
+ */
+function getInitialSettings() {
+  const saved = readStorage(STORAGE_KEYS.settings, null);
+  if (saved && typeof saved === "object") {
+    return {
+      soundEnabled:
+        typeof saved.soundEnabled === "boolean"
+          ? saved.soundEnabled
+          : DEFAULT_SETTINGS.soundEnabled,
+      reducedMotion:
+        typeof saved.reducedMotion === "boolean"
+          ? saved.reducedMotion
+          : DEFAULT_SETTINGS.reducedMotion,
+    };
+  }
+
+  const prefersReduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  return {
+    soundEnabled: DEFAULT_SETTINGS.soundEnabled,
+    reducedMotion: prefersReduced,
+  };
+}
+
+/**
+ * Initializes Settings toggles and syncs state with LocalStorage.
+ *
+ * @param {(reduced: boolean) => void} onMotionChange - Callback for background particle state.
+ * @returns {{ soundEnabled: boolean, reducedMotion: boolean }}
+ */
+function initSettings(onMotionChange) {
+  const soundToggle = document.getElementById("toggle-sound");
+  const motionToggle = document.getElementById("toggle-reduced-motion");
+  const feedbackEl = document.getElementById("settings-feedback");
+
+  const currentSettings = getInitialSettings();
+
+  function applySettings(saveToDisk) {
+    document.body.classList.toggle("reduced-motion", currentSettings.reducedMotion);
+
+    if (soundToggle) {
+      soundToggle.checked = currentSettings.soundEnabled;
+      soundToggle.setAttribute("aria-checked", String(currentSettings.soundEnabled));
+    }
+
+    if (motionToggle) {
+      motionToggle.checked = currentSettings.reducedMotion;
+      motionToggle.setAttribute(
+        "aria-checked",
+        String(currentSettings.reducedMotion)
+      );
+    }
+
+    onMotionChange(currentSettings.reducedMotion);
+
+    if (saveToDisk) {
+      const saved = writeStorage(STORAGE_KEYS.settings, currentSettings);
+      if (feedbackEl) {
+        feedbackEl.textContent = saved
+          ? "Preferences saved to LocalStorage."
+          : "Preferences applied for this session.";
+      }
+    }
+  }
+
+  if (soundToggle) {
+    soundToggle.addEventListener("change", () => {
+      currentSettings.soundEnabled = soundToggle.checked;
+      applySettings(true);
+    });
+  }
+
+  if (motionToggle) {
+    motionToggle.addEventListener("change", () => {
+      currentSettings.reducedMotion = motionToggle.checked;
+      applySettings(true);
+    });
+  }
+
+  applySettings(false);
+  return currentSettings;
+}
+
+/* ==========================================================================
+   4. High Scores Empty State (Never Fabricated)
+   ========================================================================== */
+
+/**
+ * Renders stored high scores if present, or an honest empty state otherwise.
+ */
+function renderHighScores() {
+  const container = document.getElementById("high-scores-content");
+  if (!container) {
+    return;
+  }
+
+  const scores = readStorage(STORAGE_KEYS.highScores, []);
+  const hasScores = Array.isArray(scores) && scores.length > 0;
+
+  if (!hasScores) {
+    container.innerHTML = `
+      <p class="empty-scores-title">No High Scores Recorded Yet</p>
+      <p class="empty-scores-text">
+        Complete races in upcoming gameplay phases to set your fastest wind-assisted lap records.
+      </p>
+    `;
+    return;
+  }
+
+  const list = document.createElement("ol");
+  list.className = "scores-list";
+
+  scores.forEach((entry) => {
+    const item = document.createElement("li");
+    item.textContent = `${entry.player || "Racer"} — ${entry.score}`;
+    list.appendChild(item);
+  });
+
+  container.replaceChildren(list);
+}
+
+/* ==========================================================================
+   5. Decorative Ambient Wind Particles Canvas
+   ========================================================================== */
+
+/**
+ * Creates and controls subtle animated cyan/purple wind particles.
+ * Respects Reduced Motion by freezing on a clean static frame.
+ *
+ * @param {HTMLCanvasElement | null} canvas
+ * @returns {{ setReducedMotion: (reduced: boolean) => void }}
+ */
+function createWindParticlesController(canvas) {
+  if (!canvas) {
+    return { setReducedMotion: () => {} };
   }
 
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return false;
+    return { setReducedMotion: () => {} };
   }
 
-  // Match internal canvas resolution to current viewport size
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  canvas.width = width;
-  canvas.height = height;
+  const PARTICLE_COUNT = 38;
+  const particles = [];
+  let animationFrameId = null;
+  let isReducedMotion = false;
 
-  ctx.clearRect(0, 0, width, height);
-
-  // Draw subtle futuristic grid lines
-  const gridSpacing = 48;
-  ctx.strokeStyle = "rgba(0, 240, 255, 0.06)";
-  ctx.lineWidth = 1;
-
-  for (let x = 0; x <= width; x += gridSpacing) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
   }
 
-  for (let y = 0; y <= height; y += gridSpacing) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
+  function createParticle(randomX) {
+    const isCyan = Math.random() > 0.38;
+    return {
+      x: randomX ? Math.random() * canvas.width : -120,
+      y: Math.random() * canvas.height,
+      length: 45 + Math.random() * 115,
+      speed: 1.8 + Math.random() * 3.4,
+      alpha: 0.14 + Math.random() * 0.34,
+      lineWidth: 1 + Math.random() * 1.4,
+      color: isCyan ? "0, 240, 255" : "168, 85, 247",
+    };
   }
 
-  // Draw a few diagonal neon wind-streak accents
-  const streaks = [
-    { xRatio: 0.12, yRatio: 0.22, length: 180, color: "rgba(0, 240, 255, 0.22)" },
-    { xRatio: 0.78, yRatio: 0.28, length: 220, color: "rgba(255, 46, 189, 0.18)" },
-    { xRatio: 0.2, yRatio: 0.78, length: 200, color: "rgba(45, 255, 158, 0.16)" },
-    { xRatio: 0.72, yRatio: 0.74, length: 160, color: "rgba(0, 240, 255, 0.2)" },
-  ];
-
-  streaks.forEach((streak) => {
-    const startX = width * streak.xRatio;
-    const startY = height * streak.yRatio;
-
-    ctx.strokeStyle = streak.color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(startX, startY);
-    ctx.lineTo(startX + streak.length, startY - streak.length * 0.25);
-    ctx.stroke();
-  });
-
-  return true;
-}
-
-/**
- * Updates UI status indicators after DOM and canvas checks complete.
- *
- * @param {boolean} canvasReady - Whether the HTML5 2D canvas context is ready.
- */
-function updateStatusUI(canvasReady) {
-  const statusTextEl = document.getElementById("init-status-text");
-  const projectMetaEl = document.getElementById("project-meta");
-  const canvasStatusEl = document.getElementById("canvas-status");
-
-  if (statusTextEl) {
-    statusTextEl.textContent = "Game Initialization Successful";
+  function seedParticles() {
+    particles.length = 0;
+    for (let i = 0; i < PARTICLE_COUNT; i += 1) {
+      particles.push(createParticle(true));
+    }
   }
 
-  if (projectMetaEl) {
-    projectMetaEl.textContent = `Game ID ${GAME_CONFIG.gameId} | Team ${GAME_CONFIG.teamId}`;
+  function drawFrame(advance) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < particles.length; i += 1) {
+      const p = particles[i];
+
+      if (advance) {
+        p.x += p.speed;
+        p.y -= p.speed * 0.16;
+
+        if (p.x - p.length > canvas.width || p.y < -40) {
+          particles[i] = createParticle(false);
+        }
+      }
+
+      const gradient = ctx.createLinearGradient(
+        p.x,
+        p.y,
+        p.x + p.length,
+        p.y - p.length * 0.16
+      );
+      gradient.addColorStop(0, `rgba(${p.color}, 0)`);
+      gradient.addColorStop(0.5, `rgba(${p.color}, ${p.alpha})`);
+      gradient.addColorStop(1, `rgba(${p.color}, 0)`);
+
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = p.lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.length, p.y - p.length * 0.16);
+      ctx.stroke();
+    }
   }
 
-  if (canvasStatusEl) {
-    canvasStatusEl.textContent = canvasReady
-      ? "HTML5 2D Canvas Ready"
-      : "Canvas Unavailable";
+  function tick() {
+    if (isReducedMotion) {
+      animationFrameId = null;
+      return;
+    }
+
+    drawFrame(true);
+    animationFrameId = window.requestAnimationFrame(tick);
   }
-}
 
-/**
- * Initializes the WIND RACER placeholder application.
- */
-function initApp() {
-  const canvas = document.getElementById("ambient-canvas");
-  const canvasReady = renderAmbientBackdrop(canvas);
+  function setReducedMotion(reduced) {
+    isReducedMotion = reduced;
 
-  updateStatusUI(canvasReady);
+    if (reduced) {
+      if (animationFrameId !== null) {
+        window.cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      drawFrame(false);
+    } else if (animationFrameId === null) {
+      tick();
+    }
+  }
 
-  // Keep the background grid crisp when the browser window resizes
+  resizeCanvas();
+  seedParticles();
+
   window.addEventListener("resize", () => {
-    renderAmbientBackdrop(canvas);
+    resizeCanvas();
+    if (isReducedMotion) {
+      drawFrame(false);
+    }
   });
 
-  console.info(
-    `[${GAME_CONFIG.title}] Game Initialization Successful | Game ID ${GAME_CONFIG.gameId} | Team ${GAME_CONFIG.teamId}`
-  );
+  return { setReducedMotion };
 }
 
-// Run initialization once the HTML document is parsed
+/* ==========================================================================
+   6. Application Bootstrap
+   ========================================================================== */
+
+function initApp() {
+  const windCanvas = document.getElementById("wind-bg-canvas");
+  const windController = createWindParticlesController(windCanvas);
+
+  initNavigation();
+  initDifficultySelection();
+  initSettings((reduced) => {
+    windController.setReducedMotion(reduced);
+  });
+  renderHighScores();
+}
+
 document.addEventListener("DOMContentLoaded", initApp);

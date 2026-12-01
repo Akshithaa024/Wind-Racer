@@ -3,44 +3,371 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="WIND RACER — Futuristic neon wind-zone racing game (Phase 04 Initialization)." />
-  <!-- Empty data icon prevents default /favicon.ico 404 console errors during initialization -->
+  <meta
+    name="description"
+    content="WIND RACER — Master the Wind. Rule the Track. Neon futuristic web racing game."
+  />
+  <!-- Prevent automatic /favicon.ico 404 requests in browser console -->
   <link rel="icon" href="data:," />
-  <title>WIND RACER | Game ID G0061</title>
+  <title>WIND RACER — Master the Wind. Rule the Track.</title>
 
-  <!-- Relative path to main stylesheet -->
+  <!-- Relative stylesheet path for GitHub Pages compatibility -->
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Subtle ambient futuristic canvas backdrop (placeholder only, no gameplay) -->
-  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <!-- Decorative animated wind particle canvas (no gameplay loop) -->
+  <canvas id="wind-bg-canvas" class="wind-bg-canvas" aria-hidden="true"></canvas>
 
-  <!-- Main centered initialization container -->
-  <main class="hero-container" role="main">
-    <section class="status-card" aria-labelledby="game-title">
-      <p class="eyebrow">Futuristic Wind-Zone Racing</p>
+  <!-- Subtle racing-inspired horizon & speed-track backdrop -->
+  <div class="racing-backdrop" aria-hidden="true">
+    <div class="horizon-glow"></div>
+    <div class="perspective-grid"></div>
+  </div>
 
-      <!-- Glowing neon game title -->
-      <h1 id="game-title" class="neon-title">WIND RACER</h1>
-
-      <!-- Initialization status message -->
-      <div class="status-badge" role="status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="init-status-text">Game Initialization Successful</span>
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <!-- Persistent Top Hero Header on Home / Compact Brand on Subscreens -->
+    <header class="site-header">
+      <div class="brand-badge">
+        <span class="speed-chevrons" aria-hidden="true">&gt;&gt;&gt;</span>
+        <span>NEON WIND-ZONE RACING</span>
+        <span class="speed-chevrons" aria-hidden="true">&lt;&lt;&lt;</span>
       </div>
+      <h1 class="game-title">WIND RACER</h1>
+      <p class="game-tagline">Master the Wind. Rule the Track.</p>
+    </header>
 
-      <!-- Required project metadata -->
-      <p id="project-meta" class="project-meta">Game ID G0061 | Team T033</p>
+    <!-- Dynamic Screen Container -->
+    <main class="screen-stage" id="screen-stage">
+      <!-- ==================== SCREEN 1: HOME MENU ==================== -->
+      <section
+        id="screen-home"
+        class="screen is-active"
+        aria-labelledby="home-menu-heading"
+      >
+        <div class="panel menu-panel">
+          <h2 id="home-menu-heading" class="sr-only">Main Menu</h2>
 
-      <!-- Placeholder canvas viewport notice for upcoming phases -->
-      <div class="canvas-readiness">
-        <span class="readiness-label">Canvas Engine:</span>
-        <span id="canvas-status" class="readiness-value">Checking...</span>
-      </div>
-    </section>
-  </main>
+          <nav class="menu-nav" aria-label="Main Game Navigation">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-navigate="screen-play"
+            >
+              <span class="btn-label">Play Game</span>
+              <span class="btn-hint">Select Difficulty</span>
+            </button>
 
-  <!-- Relative path to main JavaScript entry point -->
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-navigate="screen-how-to-play"
+            >
+              <span class="btn-label">How to Play</span>
+              <span class="btn-hint">Controls &amp; Wind Zones</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-navigate="screen-settings"
+            >
+              <span class="btn-label">Settings</span>
+              <span class="btn-hint">Audio &amp; Motion</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-navigate="screen-high-scores"
+            >
+              <span class="btn-label">High Scores</span>
+              <span class="btn-hint">Track Records</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: PLAY GAME / DIFFICULTY ==================== -->
+      <section
+        id="screen-play"
+        class="screen"
+        aria-labelledby="play-heading"
+        hidden
+      >
+        <div class="panel sub-panel">
+          <div class="panel-header">
+            <h2 id="play-heading" class="panel-title" tabindex="-1">
+              Select Difficulty
+            </h2>
+            <p class="panel-subtitle">
+              Choose your wind intensity profile before hitting the circuit.
+            </p>
+          </div>
+
+          <div class="difficulty-grid" role="group" aria-label="Difficulty Levels">
+            <button
+              type="button"
+              class="difficulty-card"
+              data-difficulty="Easy"
+              aria-pressed="false"
+            >
+              <span class="diff-badge diff-easy">Tier 01</span>
+              <span class="diff-name">Easy</span>
+              <span class="diff-desc">
+                Steady tailwinds and mild crosswinds for learning track lines.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="difficulty-card"
+              data-difficulty="Medium"
+              aria-pressed="false"
+            >
+              <span class="diff-badge diff-medium">Tier 02</span>
+              <span class="diff-name">Medium</span>
+              <span class="diff-desc">
+                Dynamic wind shifts requiring active positioning and timing.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="difficulty-card"
+              data-difficulty="Hard"
+              aria-pressed="false"
+            >
+              <span class="diff-badge diff-hard">Tier 03</span>
+              <span class="diff-name">Hard</span>
+              <span class="diff-desc">
+                Fierce headwinds and sudden crosswind gusts at maximum speed.
+              </span>
+            </button>
+          </div>
+
+          <!-- Placeholder notice shown when a difficulty is chosen -->
+          <div
+            id="difficulty-placeholder"
+            class="placeholder-banner"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <p id="difficulty-placeholder-title" class="placeholder-title"></p>
+            <p class="placeholder-text">
+              Racing track, car physics, and wind mechanics are coming in later
+              phases of development.
+            </p>
+          </div>
+
+          <div class="panel-actions">
+            <button
+              type="button"
+              class="btn btn-back"
+              data-navigate="screen-home"
+            >
+              &larr; Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: HOW TO PLAY ==================== -->
+      <section
+        id="screen-how-to-play"
+        class="screen"
+        aria-labelledby="how-to-play-heading"
+        hidden
+      >
+        <div class="panel sub-panel">
+          <div class="panel-header">
+            <h2 id="how-to-play-heading" class="panel-title" tabindex="-1">
+              How to Play
+            </h2>
+            <p class="panel-subtitle">
+              Learn the core racing controls and how wind zones shape your speed.
+            </p>
+          </div>
+
+          <div class="info-grid">
+            <!-- Controls Card -->
+            <article class="info-card">
+              <h3 class="info-card-title">Driving Controls</h3>
+              <p class="info-card-intro">
+                Use either <strong>Arrow Keys</strong> or <strong>WASD</strong> to control your racer:
+              </p>
+              <ul class="key-list">
+                <li>
+                  <span class="key-combo"><kbd>&uarr;</kbd> / <kbd>W</kbd></span>
+                  <span><strong>Accelerate</strong> — Boost forward along the track</span>
+                </li>
+                <li>
+                  <span class="key-combo"><kbd>&darr;</kbd> / <kbd>S</kbd></span>
+                  <span><strong>Brake / Reverse</strong> — Slow down before tight turns</span>
+                </li>
+                <li>
+                  <span class="key-combo"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> / <kbd>A</kbd> <kbd>D</kbd></span>
+                  <span><strong>Steer</strong> — Position into favorable wind lanes</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Wind Mechanics Card -->
+            <article class="info-card">
+              <h3 class="info-card-title">Wind Zone Mechanics</h3>
+              <ul class="wind-list">
+                <li class="wind-item wind-tail">
+                  <strong>Tailwind</strong>
+                  <span>Blows in your racing direction, surging your acceleration and top speed.</span>
+                </li>
+                <li class="wind-item wind-head">
+                  <strong>Headwind</strong>
+                  <span>Pushes against your nose, increasing drag and reducing speed—steer clear when possible.</span>
+                </li>
+                <li class="wind-item wind-cross">
+                  <strong>Crosswind</strong>
+                  <span>Sweeps sideways across the track, pushing your car laterally and testing steering precision.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="panel-actions">
+            <button
+              type="button"
+              class="btn btn-back"
+              data-navigate="screen-home"
+            >
+              &larr; Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: SETTINGS ==================== -->
+      <section
+        id="screen-settings"
+        class="screen"
+        aria-labelledby="settings-heading"
+        hidden
+      >
+        <div class="panel sub-panel">
+          <div class="panel-header">
+            <h2 id="settings-heading" class="panel-title" tabindex="-1">
+              Settings
+            </h2>
+            <p class="panel-subtitle">
+              Preferences are saved locally in your browser.
+            </p>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-sound" class="setting-label">
+                  Sound Effects
+                </label>
+                <p class="setting-desc">
+                  Enable futuristic engine and wind audio cues (audio implementation coming in a later phase).
+                </p>
+              </div>
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  id="toggle-sound"
+                  role="switch"
+                  aria-checked="true"
+                />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-reduced-motion" class="setting-label">
+                  Reduced Motion
+                </label>
+                <p class="setting-desc">
+                  Pause animated background wind particles and minimize screen transitions.
+                </p>
+              </div>
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  id="toggle-reduced-motion"
+                  role="switch"
+                  aria-checked="false"
+                />
+                <span class="switch-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+
+          <p
+            id="settings-feedback"
+            class="settings-feedback"
+            role="status"
+            aria-live="polite"
+          >
+            Settings loaded from LocalStorage.
+          </p>
+
+          <div class="panel-actions">
+            <button
+              type="button"
+              class="btn btn-back"
+              data-navigate="screen-home"
+            >
+              &larr; Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: HIGH SCORES ==================== -->
+      <section
+        id="screen-high-scores"
+        class="screen"
+        aria-labelledby="high-scores-heading"
+        hidden
+      >
+        <div class="panel sub-panel">
+          <div class="panel-header">
+            <h2 id="high-scores-heading" class="panel-title" tabindex="-1">
+              High Scores
+            </h2>
+            <p class="panel-subtitle">
+              Personal best lap times and speed records.
+            </p>
+          </div>
+
+          <div id="high-scores-content" class="scores-container">
+            <!-- Populated dynamically by js/main.js -->
+          </div>
+
+          <div class="panel-actions">
+            <button
+              type="button"
+              class="btn btn-back"
+              data-navigate="screen-home"
+            >
+              &larr; Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Footer -->
+    <footer class="site-footer">
+      <span>Game ID G0061</span>
+      <span class="footer-divider" aria-hidden="true">|</span>
+      <span>Team T033</span>
+    </footer>
+  </div>
+
+  <!-- Relative script path for GitHub Pages compatibility -->
   <script src="js/main.js" defer></script>
 </body>
 </html>
