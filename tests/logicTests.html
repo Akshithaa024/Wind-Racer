@@ -15,6 +15,7 @@
   <script src="../js/trackConfig.js"></script>
   <script src="../js/vehicleRenderer.js"></script>
   <script src="../js/carController.js"></script>
+  <script src="../js/windZoneManager.js"></script>
   <script src="../js/obstacleManager.js"></script>
   <script src="../js/collectibleManager.js"></script>
   <script src="../js/profileManager.js"></script>
@@ -55,6 +56,10 @@
     const summary = pm.getConsolidatedSummary();
     assert("ProfileManager tracks attempts and retains best score without duplication", att1 >= 1 && summary.levels[1].bestScore === 1200);
     assert("Consolidated overallScore sums best scores", summary.overallScore >= 1200);
+
+    const wz = window.WindRacer.WindZoneManager.create();
+    wz.setLevel(3);
+    assert("WindZoneManager initializes zones for Level 3", wz.getZones().length > 0);
   </script>
 </body>
 </html>
