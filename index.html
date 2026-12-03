@@ -410,6 +410,24 @@
             </div>
 
             <div
+              id="controls-help-modal"
+              class="pause-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="help-modal-heading"
+              hidden
+            >
+              <div class="pause-card" style="width:min(420px,92%);text-align:left;">
+                <h3 id="help-modal-heading" class="pause-title" style="text-align:center;">Controls &amp; Legend</h3>
+                <p class="pause-subtitle" style="margin-bottom:0.5rem;"><strong>Drive:</strong> W / Up Arrow &bull; <strong>Brake:</strong> S / Down Arrow</p>
+                <p class="pause-subtitle" style="margin-bottom:0.5rem;"><strong>Steer:</strong> A / D or Left / Right &bull; <strong>Pause:</strong> Esc</p>
+                <p class="pause-subtitle" style="margin-bottom:0.5rem;"><strong>Wind Zones:</strong> Green = Boost, Red = Headwind, Purple = Crosswind</p>
+                <p class="pause-subtitle" style="margin-bottom:0.9rem;"><strong>Objects:</strong> Gold = Coin, Green Arrow = Booster, Blue = Shield, Red/Orange = Hazard</p>
+                <button type="button" id="btn-help-close" class="btn btn-primary btn-play-centered">Close</button>
+              </div>
+            </div>
+
+            <div
               id="resume-countdown-overlay"
               class="pause-overlay"
               role="status"
@@ -525,6 +543,13 @@
               Controls: Arrow Keys or WASD to drive &amp; steer &bull; Esc to pause.
             </p>
             <div class="game-buttons">
+              <button
+                type="button"
+                id="btn-help-toggle"
+                class="btn btn-secondary"
+              >
+                Help
+              </button>
               <button
                 type="button"
                 id="btn-fullscreen"

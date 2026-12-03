@@ -991,6 +991,23 @@ function initDifficultySelection() {
     });
   }
 
+  const helpToggleBtn = document.getElementById("btn-help-toggle");
+  const helpCloseBtn = document.getElementById("btn-help-close");
+  const helpModal = document.getElementById("controls-help-modal");
+  if (helpToggleBtn && helpModal) {
+    helpToggleBtn.addEventListener("click", () => {
+      if (!isPaused && activeScreenId === "screen-game") pauseGame();
+      setPauseOverlayVisible(false);
+      helpModal.hidden = false;
+    });
+  }
+  if (helpCloseBtn && helpModal) {
+    helpCloseBtn.addEventListener("click", () => {
+      helpModal.hidden = true;
+      if (isPaused) resumeGame();
+    });
+  }
+
   const fsBtn = document.getElementById("btn-fullscreen");
   if (fsBtn) {
     fsBtn.addEventListener("click", () => {
