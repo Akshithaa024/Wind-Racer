@@ -13,6 +13,8 @@
   <h1>Wind Racer — Automated Logic Tests</h1>
   <ul id="results"></ul>
   <script src="../js/trackConfig.js"></script>
+  <script src="../js/vehicleRenderer.js"></script>
+  <script src="../js/carController.js"></script>
   <script src="../js/obstacleManager.js"></script>
   <script src="../js/collectibleManager.js"></script>
   <script src="../js/profileManager.js"></script>
@@ -39,6 +41,13 @@
     const pm = window.WindRacer.ProfileManager.create();
     const res = pm.registerOrSelectPlayer("TestRacer");
     assert("ProfileManager registers player", res.ok && res.player.name === "TestRacer");
+
+    const cc = window.WindRacer.CarController.create({ isGameActive: () => true });
+    cc.setVehicle("phantom");
+    cc.update(0.1, {});
+    const st = cc.getRenderState();
+    assert("CarController clamps X within road boundaries", st.x >= cfg.road.left && st.x <= cfg.road.right);
+    assert("CarController applies selected vehicle", st.vehicleId === "phantom");
   </script>
 </body>
 </html>
