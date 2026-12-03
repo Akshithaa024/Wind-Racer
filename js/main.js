@@ -460,9 +460,33 @@ function resumeGame() {
     return;
   }
 
-  isPaused = false;
   setPauseOverlayVisible(false);
-  startGameLoop();
+  const cdOverlay = document.getElementById("resume-countdown-overlay");
+  const cdText = document.getElementById("resume-countdown-text");
+  if (!cdOverlay || !cdText) {
+    isPaused = false;
+    startGameLoop();
+    return;
+  }
+
+  const steps = ["3", "2", "1", "GO!"];
+  let idx = 0;
+  cdText.textContent = steps[idx];
+  cdOverlay.hidden = false;
+  if (audioManager) audioManager.playCountdownBeep(false);
+
+  const timer = window.setInterval(() => {
+    idx += 1;
+    if (idx >= steps.length) {
+      window.clearInterval(timer);
+      cdOverlay.hidden = true;
+      isPaused = false;
+      startGameLoop();
+      return;
+    }
+    cdText.textContent = steps[idx];
+    if (audioManager) audioManager.playCountdownBeep(steps[idx] === "GO!");
+  }, 650);
 }
 
 /**
