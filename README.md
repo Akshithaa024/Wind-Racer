@@ -88,7 +88,8 @@ Wind-Racer-G0061/
 ## Instructions to Run the Game
 1. Download or clone the `Wind-Racer-G0061` folder.
 2. Open `index.html` directly in **Google Chrome** (no build step, server, or external dependencies required).
-3. Click **Play Game**, choose any of the 5 levels, and race!
+3. Click **START**, enter your racer name, select any of the 5 levels and 5 vehicles, and race!
+4. To run automated logic tests, open `tests/logicTests.html` in Google Chrome.
 
 ## Screenshots
 *Screenshots can be captured directly from Chrome during live gameplay.*
