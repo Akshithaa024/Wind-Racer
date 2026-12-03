@@ -248,6 +248,19 @@ function renderGameFrame() {
     powerEl.textContent = hasShield ? "Shield" : "None";
   }
 
+  const windDirEl = document.getElementById("hud-wind-dir");
+  if (windDirEl && windZoneManager) {
+    if (windZoneManager.isTailwindActive()) {
+      windDirEl.textContent = "↑ Tailwind";
+    } else if (windZoneManager.isHeadwindActive()) {
+      windDirEl.textContent = "↓ Headwind";
+    } else if (windZoneManager.isCrosswindActive()) {
+      windDirEl.textContent = windZoneManager.getCrosswindDirection() < 0 ? "← Cross" : "→ Cross";
+    } else {
+      windDirEl.textContent = "Calm";
+    }
+  }
+
   const debugEl = document.getElementById("debug-hud");
   if (debugEl && gameRenderer.getDebugInfo) {
     const dbg = gameRenderer.getDebugInfo();
