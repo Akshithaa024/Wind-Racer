@@ -752,6 +752,133 @@ kbd {
   color: var(--neon-purple);
 }
 
+/* 13B. Game Screen, HUD & Responsive Canvas (Phase 06) */
+body.in-game .app-shell {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  gap: 0.85rem;
+}
+
+body.in-game .brand-badge,
+body.in-game .game-tagline {
+  display: none;
+}
+
+body.in-game .game-title {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+.game-panel {
+  max-width: 920px;
+  max-height: calc(100vh - 1.5rem);
+  padding: clamp(0.75rem, 2vw, 1.2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.game-hud {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.hud-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  background: rgba(5, 11, 29, 0.86);
+  box-shadow: inset 0 0 14px rgba(0, 240, 255, 0.06);
+}
+
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hud-value {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-weight: 800;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.38);
+}
+
+.hud-unit {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-left: 0.2rem;
+}
+
+.canvas-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 0.35rem;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  background: #030712;
+  box-shadow:
+    0 0 28px rgba(0, 240, 255, 0.14),
+    inset 0 0 18px rgba(168, 85, 247, 0.12);
+}
+
+.game-canvas {
+  display: block;
+  width: min(100%, calc(60vh * 960 / 620));
+  height: auto;
+  aspect-ratio: 960 / 620;
+  border-radius: 10px;
+}
+
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.game-phase-note {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.game-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.btn-restart {
+  width: auto;
+  min-width: 132px;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.78rem 1.2rem;
+  border-color: rgba(0, 240, 255, 0.45);
+  background: rgba(0, 240, 255, 0.12);
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-restart:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.34);
+}
+
 /* 14. Reduced Motion Support (User Toggle & OS Preference) */
 body.reduced-motion .game-title {
   animation: none;
@@ -778,6 +905,19 @@ body.reduced-motion .switch-slider::before {
   .info-grid {
     grid-template-columns: 1fr;
   }
+
+  .game-hud {
+    grid-template-columns: 1fr;
+  }
+
+  .game-actions {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .game-canvas {
+    width: 100%;
+  }
 }
 
 @media (max-width: 480px) {
@@ -797,3 +937,801 @@ body.reduced-motion .switch-slider::before {
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   Pause Overlay (Phase 08)
+   ========================================================================== */
+
+.canvas-stage {
+  position: relative;
+}
+
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 22, 0.78);
+  backdrop-filter: blur(6px);
+  border-radius: 14px;
+  z-index: 10;
+}
+
+.pause-overlay[hidden] {
+  display: none;
+}
+
+.pause-card {
+  width: min(340px, 90%);
+  padding: 1.75rem 1.5rem;
+  border-radius: 16px;
+  background: rgba(11, 18, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.22);
+  text-align: center;
+}
+
+.pause-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.45rem;
+  letter-spacing: 0.14em;
+  color: #e2f6ff;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+}
+
+.pause-subtitle {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.pause-subtitle kbd {
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.pause-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ==========================================================================
+   Tailwind Boost Indicator (Phase 10)
+   ========================================================================== */
+
+.tailwind-indicator {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(5, 22, 24, 0.88);
+  border: 1px solid rgba(45, 255, 158, 0.75);
+  color: #2dff9e;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 10px rgba(45, 255, 158, 0.75);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.32);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.tailwind-indicator[hidden] {
+  display: none;
+}
+
+.headwind-indicator {
+  background: rgba(28, 10, 14, 0.9);
+  border-color: rgba(255, 59, 92, 0.8);
+  color: #ff6b4a;
+  text-shadow: 0 0 10px rgba(255, 59, 92, 0.75);
+  box-shadow: 0 0 18px rgba(255, 140, 26, 0.35);
+}
+
+.crosswind-indicator {
+  background: rgba(24, 12, 36, 0.9);
+  border-color: rgba(168, 85, 247, 0.85);
+  color: #facc15;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.4);
+}
+
+.collision-indicator {
+  top: 3.1rem;
+  background: rgba(36, 8, 12, 0.92);
+  border-color: rgba(255, 59, 92, 0.9);
+  color: #ff3b5c;
+  text-shadow: 0 0 10px rgba(255, 59, 92, 0.85);
+  box-shadow: 0 0 18px rgba(255, 59, 92, 0.45);
+}
+
+.btn-play-centered {
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Race Progress Bar & Completion Overlay (Phase 15)
+   ========================================================================== */
+
+.race-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.race-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  overflow: hidden;
+}
+
+.race-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f0ff, #2dff9e);
+  box-shadow: 0 0 10px rgba(45, 255, 158, 0.65);
+  transition: width 0.08s linear;
+}
+
+.race-progress-pct {
+  min-width: 3.1rem;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2dff9e;
+}
+
+.complete-overlay {
+  animation: completeFadeIn 0.28s ease-out;
+}
+
+@keyframes completeFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.complete-card {
+  width: min(400px, 92%);
+}
+
+.complete-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.complete-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.complete-rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 10px;
+  background: rgba(45, 255, 158, 0.16);
+  border: 1px solid #2dff9e;
+  color: #2dff9e;
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 900;
+  text-shadow: 0 0 12px rgba(45, 255, 158, 0.8);
+}
+
+.complete-score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+.complete-score-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+}
+
+.complete-score-value {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #00f0ff;
+}
+
+.complete-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.stat-item {
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stat-item span {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stat-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: #e2f6ff;
+}
+
+.stat-wide {
+  grid-column: span 2;
+}
+
+/* ==========================================================================
+   5-Level Selection Grid
+   ========================================================================== */
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.level-card {
+  position: relative;
+  padding: 0.85rem 0.75rem;
+}
+
+.level-card.is-locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.level-lock {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  font-size: 1rem;
+}
+
+.level-lock[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   High Scores & New High Score Badge (Phase 16)
+   ========================================================================== */
+
+.new-high-score-badge {
+  margin: 0 0 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid #facc15;
+  color: #facc15;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+  animation: highScorePulse 1s ease-in-out infinite alternate;
+}
+
+.new-high-score-badge[hidden] {
+  display: none;
+}
+
+@keyframes highScorePulse {
+  from {
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.3);
+  }
+  to {
+    transform: scale(1.03);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+  }
+}
+
+.scores-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.scores-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.scores-tab {
+  flex: 1;
+  min-width: 72px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  background: rgba(15, 23, 42, 0.8);
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scores-tab.is-active {
+  border-color: #00f0ff;
+  color: #00f0ff;
+  background: rgba(0, 240, 255, 0.12);
+}
+
+.scores-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.scores-table th,
+.scores-table td {
+  padding: 0.42rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.scores-table th {
+  color: #94a3b8;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.scores-table tr.is-best td {
+  color: #facc15;
+  font-weight: 700;
+}
+
+.scores-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* ==========================================================================
+   Phase 23: Complete Cream-Based Light Theme Overrides
+   ========================================================================== */
+
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bg-deep: #FFF8E7;
+  --bg-panel: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --text-primary: #243047;
+  --text-secondary: #475569;
+  --text-muted: #475569;
+  --neon-cyan: #146C60;
+  --neon-purple: #146C60;
+}
+
+body {
+  background: #FFF8E7;
+  color: #243047;
+}
+
+.wind-bg-canvas {
+  opacity: 0.12;
+}
+
+.site-header .game-title {
+  color: #243047;
+  text-shadow: none;
+}
+
+.brand-badge,
+.game-tagline,
+.tagline,
+.site-footer {
+  color: #475569;
+}
+
+.panel,
+.sub-panel,
+.menu-panel,
+.game-panel,
+.pause-card,
+.complete-card,
+.difficulty-card,
+.level-card,
+.vehicle-card,
+.hud-metric,
+.stat-item {
+  background: #FFFFFF;
+  color: #243047;
+  border: 2px solid #243047;
+  box-shadow: 0 4px 12px rgba(36, 48, 71, 0.08);
+}
+
+.panel-title,
+.diff-name,
+.vehicle-name,
+.pause-title,
+.stat-item strong,
+.hud-value {
+  color: #243047;
+  text-shadow: none;
+}
+
+.panel-subtitle,
+.diff-desc,
+.vehicle-role,
+.pause-subtitle,
+.hud-label,
+.hud-unit,
+.stat-item span,
+.game-phase-note {
+  color: #475569;
+}
+
+.btn {
+  border: 2px solid #243047;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.btn-primary {
+  background: #146C60;
+  color: #FFFFFF;
+}
+
+.btn-secondary,
+.btn-back,
+.btn-restart,
+.btn-mini,
+.scores-tab {
+  background: #F2E8D5;
+  color: #243047;
+  border: 2px solid #243047;
+}
+
+.scores-tab.is-active {
+  background: #146C60;
+  color: #FFFFFF;
+}
+
+.pause-overlay {
+  background: rgba(255, 248, 231, 0.85);
+}
+
+.player-input {
+  background: #FFFFFF;
+  color: #243047;
+  border: 2px solid #243047;
+}
+
+.player-bar {
+  background: #F2E8D5;
+  border: 2px solid #243047;
+}
+
+.player-welcome-banner {
+  color: #243047;
+}
+
+.tailwind-indicator,
+.headwind-indicator,
+.crosswind-indicator,
+.collision-indicator {
+  background: #FFFFFF;
+  border: 2px solid #243047;
+  box-shadow: 0 2px 8px rgba(36, 48, 71, 0.15);
+  text-shadow: none;
+}
+
+.tailwind-indicator {
+  color: #15803D;
+}
+
+.headwind-indicator,
+.crosswind-indicator {
+  color: #B45309;
+}
+
+.collision-indicator {
+  color: #B91C1C;
+}
+
+.game-hud {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.hud-metric {
+  padding: 0.35rem 0.55rem;
+  border-radius: 8px;
+}
+
+.hud-coin-val {
+  color: #92400E;
+  font-weight: 800;
+}
+
+.hud-pop {
+  display: inline-block;
+  margin-left: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #15803D;
+  animation: popFade 0.8s ease-out;
+}
+
+@keyframes popFade {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1);
+  }
+}
+
+.race-progress-track {
+  background: #F2E8D5;
+  border: 1px solid #243047;
+}
+
+.race-progress-fill {
+  background: #146C60;
+  box-shadow: none;
+}
+
+.game-panel {
+  max-width: 1120px;
+  max-height: calc(100vh - 1rem);
+  padding: 0.55rem 0.85rem;
+  gap: 0.45rem;
+}
+
+.game-canvas {
+  width: min(100%, calc(74vh * 960 / 620));
+}
+
+.hud-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   Welcome, Player Registration & My Progress (Phase 21)
+   ========================================================================== */
+
+.welcome-panel {
+  text-align: center;
+  gap: 1.5rem;
+}
+
+.btn-start-pulse {
+  font-size: 1.2rem;
+  letter-spacing: 0.16em;
+  animation: startPulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes startPulse {
+  from {
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+  }
+  to {
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.8);
+  }
+}
+
+.player-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.player-input {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: rgba(5, 11, 29, 0.9);
+  color: #e2f6ff;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+.player-error {
+  margin: 0;
+  color: #ff3b5c;
+  font-size: 0.85rem;
+}
+
+.existing-players-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  margin-bottom: 0.75rem;
+}
+
+.player-welcome-banner {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #00f0ff;
+}
+
+.player-bar-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-mini {
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.hud-player-val {
+  font-size: 0.95rem;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Vehicle Selection Garage
+   ========================================================================== */
+
+.garage-panel {
+  max-width: 960px;
+}
+
+.garage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 900px) {
+  .level-grid,
+  .garage-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .garage-panel {
+    max-width: 1080px;
+  }
+}
+
+.vehicle-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2f6ff;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vehicle-card.is-selected {
+  border-color: #00f0ff;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+  transform: translateY(-2px);
+}
+
+.vehicle-preview-canvas {
+  width: 90px;
+  height: 100px;
+}
+
+.vehicle-name {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.vehicle-role {
+  margin: 0;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.vehicle-bars {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  margin-top: 0.25rem;
+}
+
+.vbar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.64rem;
+  color: #94a3b8;
+}
+
+.vbar-row span {
+  width: 44px;
+  text-align: left;
+}
+
+.vbar-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.95);
+  overflow: hidden;
+}
+
+.vbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f0ff, #2dff9e);
+}
+
