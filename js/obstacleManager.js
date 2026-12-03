@@ -53,8 +53,8 @@
       }
 
       const laneCount = cfg.road.laneCount;
-      // Guarantee at least one safe lane (1 or 2 obstacles max per row)
-      const safeLane = (rowCounter * 2 + 1) % laneCount;
+      // Guarantee at least one reachable safe lane (shifts by at most 1 lane per row)
+      const safeLane = Math.abs((rowCounter % 4) - 2) % laneCount;
       const count = rowCounter % 2 === 0 ? 1 : 2;
       let placed = 0;
 
