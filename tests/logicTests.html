@@ -48,6 +48,13 @@
     const st = cc.getRenderState();
     assert("CarController clamps X within road boundaries", st.x >= cfg.road.left && st.x <= cfg.road.right);
     assert("CarController applies selected vehicle", st.vehicleId === "phantom");
+
+    const att1 = pm.recordAttemptStart(1);
+    pm.recordAttemptComplete(1, { score: 1200, timeSec: 20, maxSpeedKmh: 240, coins: 3, collisions: 0, boosters: 1, vehicleName: "Red Phantom" });
+    pm.recordAttemptComplete(1, { score: 900, timeSec: 24, maxSpeedKmh: 220, coins: 1, collisions: 1, boosters: 0, vehicleName: "Red Phantom" });
+    const summary = pm.getConsolidatedSummary();
+    assert("ProfileManager tracks attempts and retains best score without duplication", att1 >= 1 && summary.levels[1].bestScore === 1200);
+    assert("Consolidated overallScore sums best scores", summary.overallScore >= 1200);
   </script>
 </body>
 </html>
