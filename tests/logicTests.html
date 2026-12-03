@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wind Racer — Automated Logic Tests</title>
+  <style>
+    body { font-family: "Inter", "Segoe UI", sans-serif; background: #FFF8E7; color: #243047; padding: 2rem; }
+    .pass { color: #15803D; font-weight: 700; }
+    .fail { color: #B91C1C; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Wind Racer — Automated Logic Tests</h1>
+  <ul id="results"></ul>
+  <script src="../js/trackConfig.js"></script>
+  <script src="../js/obstacleManager.js"></script>
+  <script src="../js/collectibleManager.js"></script>
+  <script src="../js/profileManager.js"></script>
+  <script>
+    const out = document.getElementById("results");
+    function assert(name, cond) {
+      const li = document.createElement("li");
+      li.className = cond ? "pass" : "fail";
+      li.textContent = `${cond ? "PASS" : "FAIL"}: ${name}`;
+      out.appendChild(li);
+    }
+
+    const cfg = window.WindRacer.TrackConfig;
+    assert("Track width is 840px (3 x 280px lanes)", cfg.road.width === 840 && cfg.road.laneWidth === 280);
+
+    const obs = window.WindRacer.ObstacleManager.create();
+    obs.setLevel(1);
+    assert("ObstacleManager seeds initial rows", obs.getObstacles().length > 0);
+
+    const col = window.WindRacer.CollectibleManager.create();
+    col.setLevel(2);
+    assert("CollectibleManager seeds coins on Level 2", col.getItems().length > 0);
+
+    const pm = window.WindRacer.ProfileManager.create();
+    const res = pm.registerOrSelectPlayer("TestRacer");
+    assert("ProfileManager registers player", res.ok && res.player.name === "TestRacer");
+  </script>
+</body>
+</html>
