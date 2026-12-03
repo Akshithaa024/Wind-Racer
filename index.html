@@ -39,23 +39,95 @@
 
     <!-- Dynamic Screen Container -->
     <main class="screen-stage" id="screen-stage">
+      <!-- ==================== SCREEN 0: WELCOME START SCREEN (Phase 21) ==================== -->
+      <section
+        id="screen-welcome"
+        class="screen is-active"
+        aria-labelledby="welcome-title"
+      >
+        <div class="panel menu-panel welcome-panel">
+          <h2 id="welcome-title" class="sr-only">Welcome to Wind Racer</h2>
+          <p class="tagline">
+            Harness Tailwinds. Conquer Crosswinds. Master the Circuit.
+          </p>
+          <div class="welcome-actions">
+            <button type="button" id="btn-welcome-start" class="btn btn-primary btn-play-centered btn-start-pulse">
+              START
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 0B: PLAYER REGISTRATION ==================== -->
+      <section
+        id="screen-player"
+        class="screen"
+        aria-labelledby="player-entry-heading"
+        hidden
+      >
+        <div class="panel sub-panel">
+          <h2 id="player-entry-heading" class="panel-title" tabindex="-1">
+            Racer Registration
+          </h2>
+          <p class="panel-subtitle">
+            Enter your racer name to load or create your profile.
+          </p>
+          <form id="player-entry-form" class="player-form" novalidate>
+            <input
+              type="text"
+              id="player-name-input"
+              class="player-input"
+              maxlength="20"
+              placeholder="Enter racer name..."
+              autocomplete="off"
+              required
+            />
+            <p id="player-name-error" class="player-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary btn-play-centered">
+              Continue
+            </button>
+          </form>
+          <div id="existing-players-wrap" class="existing-players-wrap" hidden>
+            <p class="existing-players-label">Returning Racers:</p>
+            <div id="existing-players-list" class="existing-players-list"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== SCREEN 1: HOME MENU ==================== -->
       <section
         id="screen-home"
-        class="screen is-active"
+        class="screen"
         aria-labelledby="home-menu-heading"
+        hidden
       >
         <div class="panel menu-panel">
           <h2 id="home-menu-heading" class="sr-only">Main Menu</h2>
 
+          <div class="player-bar">
+            <span id="player-welcome-banner" class="player-welcome-banner">Welcome, Racer!</span>
+            <div class="player-bar-actions">
+              <button type="button" id="btn-rename-player" class="btn-mini">Rename</button>
+              <button type="button" id="btn-switch-player" class="btn-mini">Switch Player</button>
+            </div>
+          </div>
+
           <nav class="menu-nav" aria-label="Main Game Navigation">
             <button
               type="button"
-              class="btn btn-primary"
+              class="btn btn-primary btn-play-centered"
               data-navigate="screen-play"
             >
               <span class="btn-label">Play Game</span>
-              <span class="btn-hint">Select Difficulty</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-navigate="screen-progress"
+            >
+              <span class="btn-label">My Progress</span>
+              <span class="btn-hint">Attempts &amp; Stats</span>
             </button>
 
             <button
@@ -96,69 +168,45 @@
         hidden
       >
         <div class="panel sub-panel">
-          <div class="panel-header">
-            <h2 id="play-heading" class="panel-title" tabindex="-1">
-              Select Difficulty
-            </h2>
-            <p class="panel-subtitle">
-              Choose your wind intensity profile before hitting the circuit.
-            </p>
-          </div>
+          <h2 id="play-heading" class="sr-only" tabindex="-1">
+            Difficulty Selection
+          </h2>
 
-          <div class="difficulty-grid" role="group" aria-label="Difficulty Levels">
-            <button
-              type="button"
-              class="difficulty-card"
-              data-difficulty="Easy"
-              aria-pressed="false"
-            >
-              <span class="diff-badge diff-easy">Tier 01</span>
-              <span class="diff-name">Easy</span>
-              <span class="diff-desc">
-                Steady tailwinds and mild crosswinds for learning track lines.
-              </span>
+          <div class="level-grid" role="group" aria-label="Racing Levels">
+            <button type="button" class="difficulty-card level-card" data-level="1" aria-pressed="false">
+              <span class="diff-badge diff-easy">Level 1</span>
+              <span class="diff-name">Breeze Runner</span>
+              <span class="diff-desc">600m &bull; Cyan neon, frequent tailwinds, gentle handling.</span>
+              <span class="level-lock" aria-hidden="true" hidden>&#128274;</span>
             </button>
 
-            <button
-              type="button"
-              class="difficulty-card"
-              data-difficulty="Medium"
-              aria-pressed="false"
-            >
-              <span class="diff-badge diff-medium">Tier 02</span>
-              <span class="diff-name">Medium</span>
-              <span class="diff-desc">
-                Dynamic wind shifts requiring active positioning and timing.
-              </span>
+            <button type="button" class="difficulty-card level-card" data-level="2" aria-pressed="false">
+              <span class="diff-badge diff-easy">Level 2</span>
+              <span class="diff-name">Desert Drift</span>
+              <span class="diff-desc">800m &bull; Orange desert, sandstorms &amp; moderate crosswinds.</span>
+              <span class="level-lock" aria-hidden="true" hidden>&#128274;</span>
             </button>
 
-            <button
-              type="button"
-              class="difficulty-card"
-              data-difficulty="Hard"
-              aria-pressed="false"
-            >
-              <span class="diff-badge diff-hard">Tier 03</span>
-              <span class="diff-name">Hard</span>
-              <span class="diff-desc">
-                Fierce headwinds and sudden crosswind gusts at maximum speed.
-              </span>
+            <button type="button" class="difficulty-card level-card" data-level="3" aria-pressed="false">
+              <span class="diff-badge diff-medium">Level 3</span>
+              <span class="diff-name">Storm Chase</span>
+              <span class="diff-desc">1000m &bull; Dark blue storm, rain, lightning &amp; headwinds.</span>
+              <span class="level-lock" aria-hidden="true" hidden>&#128274;</span>
             </button>
-          </div>
 
-          <!-- Placeholder notice shown when a difficulty is chosen -->
-          <div
-            id="difficulty-placeholder"
-            class="placeholder-banner"
-            role="status"
-            aria-live="polite"
-            hidden
-          >
-            <p id="difficulty-placeholder-title" class="placeholder-title"></p>
-            <p class="placeholder-text">
-              Racing track, car physics, and wind mechanics are coming in later
-              phases of development.
-            </p>
+            <button type="button" class="difficulty-card level-card" data-level="4" aria-pressed="false">
+              <span class="diff-badge diff-hard">Level 4</span>
+              <span class="diff-name">Wind Fury</span>
+              <span class="diff-desc">1200m &bull; Purple mountains, moving debris &amp; strong crosswinds.</span>
+              <span class="level-lock" aria-hidden="true" hidden>&#128274;</span>
+            </button>
+
+            <button type="button" class="difficulty-card level-card" data-level="5" aria-pressed="false">
+              <span class="diff-badge diff-hard">Level 5</span>
+              <span class="diff-name">Ultimate Wind Master</span>
+              <span class="diff-desc">1500m &bull; Red cyber storm, all wind types &amp; pro challenge.</span>
+              <span class="level-lock" aria-hidden="true" hidden>&#128274;</span>
+            </button>
           </div>
 
           <div class="panel-actions">
@@ -169,6 +217,317 @@
             >
               &larr; Back to Menu
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2B: VEHICLE SELECTION GARAGE ==================== -->
+      <section
+        id="screen-garage"
+        class="screen"
+        aria-labelledby="garage-heading"
+        hidden
+      >
+        <div class="panel sub-panel garage-panel">
+          <div class="panel-header">
+            <h2 id="garage-heading" class="panel-title" tabindex="-1">
+              Vehicle Selection Garage
+            </h2>
+            <p id="garage-level-subtitle" class="panel-subtitle">
+              Choose your racer for Level 1
+            </p>
+          </div>
+
+          <div id="garage-grid" class="garage-grid" role="group" aria-label="Selectable Vehicles"></div>
+
+          <div class="panel-actions scores-actions">
+            <button type="button" class="btn btn-back" data-navigate="screen-play">
+              &larr; Back to Levels
+            </button>
+            <button type="button" id="btn-garage-start" class="btn btn-primary btn-play-centered">
+              CONFIRM &amp; RACE &rarr;
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2B: GAME CANVAS & TRACK ==================== -->
+      <section
+        id="screen-game"
+        class="screen"
+        aria-labelledby="game-screen-heading"
+        hidden
+      >
+        <div class="panel game-panel">
+          <h2 id="game-screen-heading" class="sr-only" tabindex="-1">
+            Racing Track Arena
+          </h2>
+
+          <!-- Top HUD Bar -->
+          <div class="game-hud" aria-label="Race Telemetry HUD">
+            <div class="hud-metric">
+              <span class="hud-label">Speed</span>
+              <span class="hud-value">
+                <span id="hud-speed">0</span>
+                <span class="hud-unit">KM/H</span>
+              </span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Timer</span>
+              <span id="hud-timer" class="hud-value">00:00</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Remaining</span>
+              <span class="hud-value">
+                <span id="hud-distance">600</span>
+                <span class="hud-unit">m</span>
+              </span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Coins</span>
+              <span class="hud-value hud-coin-val">
+                <span id="hud-coins">0</span>
+                <span id="hud-coin-pop" class="hud-pop" hidden>+1</span>
+              </span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Score</span>
+              <span class="hud-value">
+                <span id="hud-score">0</span>
+                <span id="hud-score-pop" class="hud-pop" hidden>+50</span>
+              </span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Hits</span>
+              <span id="hud-collisions" class="hud-value">0</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Power-Up</span>
+              <span id="hud-powerup" class="hud-value">None</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Vehicle</span>
+              <span id="hud-vehicle" class="hud-value hud-player-val">Thunder GT</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Racer</span>
+              <span id="hud-player-name" class="hud-value hud-player-val">Racer</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">Level</span>
+              <span id="hud-difficulty" class="diff-badge diff-easy">LEVEL 1</span>
+            </div>
+          </div>
+
+          <!-- Race Progress Bar (Phase 15) -->
+          <div class="race-progress-wrap" aria-label="Race Progress">
+            <div class="race-progress-track">
+              <div id="race-progress-fill" class="race-progress-fill"></div>
+            </div>
+            <span id="race-progress-pct" class="race-progress-pct">0%</span>
+          </div>
+
+          <!-- Temporary Runtime Debug HUD (Phase 21 Verification) -->
+          <div id="debug-hud" class="debug-hud" aria-label="Runtime Debug Info"></div>
+
+          <!-- Responsive HTML5 Canvas Stage -->
+          <div class="canvas-stage">
+            <div
+              id="tailwind-indicator"
+              class="tailwind-indicator"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              TAILWIND BOOST ACTIVE
+            </div>
+            <div
+              id="headwind-indicator"
+              class="tailwind-indicator headwind-indicator"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              HEADWIND &ndash; SPEED REDUCED
+            </div>
+            <div
+              id="crosswind-indicator"
+              class="tailwind-indicator crosswind-indicator"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              CROSSWIND &ndash; CONTROL YOUR STEERING
+            </div>
+            <div
+              id="collision-indicator"
+              class="tailwind-indicator collision-indicator"
+              role="status"
+              aria-live="polite"
+              hidden
+            >
+              COLLISION &ndash; SPEED REDUCED
+            </div>
+            <canvas
+              id="game-canvas"
+              class="game-canvas"
+              width="960"
+              height="620"
+              aria-label="WIND RACER 3-lane futuristic racing track with player car"
+            ></canvas>
+            <div
+              id="start-race-overlay"
+              class="pause-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="start-race-heading"
+              hidden
+            >
+              <div class="pause-card">
+                <h3 id="start-race-heading" class="pause-title">READY TO RACE</h3>
+                <p id="start-race-subtitle" class="pause-subtitle">Level 1 &bull; Breeze Runner</p>
+                <p class="pause-subtitle" style="font-size:0.76rem;margin-bottom:0.85rem;">
+                  Coins: +Pts | Green: Boost | Red: Headwind | Purple: Crosswind | Blue: Shield
+                </p>
+                <div class="pause-actions">
+                  <button type="button" id="btn-start-race" class="btn btn-primary btn-play-centered">
+                    START RACE
+                  </button>
+                  <button type="button" class="btn btn-back" data-navigate="screen-play">
+                    &larr; Change Level
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="game-pause-overlay"
+              class="pause-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="pause-heading"
+              hidden
+            >
+              <div class="pause-card">
+                <h3 id="pause-heading" class="pause-title">RACE PAUSED</h3>
+                <p class="pause-subtitle">Press <kbd>Esc</kbd> to resume</p>
+                <div class="pause-actions">
+                  <button type="button" id="btn-resume-game" class="btn btn-primary">
+                    Resume
+                  </button>
+                  <button type="button" id="btn-pause-restart" class="btn btn-restart">
+                    &#8635; Restart
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-back"
+                    data-navigate="screen-home"
+                  >
+                    &larr; Back to Menu
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="race-complete-overlay"
+              class="pause-overlay complete-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="complete-heading"
+              hidden
+            >
+              <div class="pause-card complete-card">
+                <div class="complete-header">
+                  <h3 id="complete-heading" class="pause-title complete-title">RACE COMPLETE</h3>
+                  <span id="complete-rating" class="complete-rating">S</span>
+                </div>
+                <div id="new-high-score-badge" class="new-high-score-badge" hidden>
+                  &#9733; NEW HIGH SCORE! &#9733;
+                </div>
+                <p class="complete-score-row">
+                  <span class="complete-score-label">FINAL SCORE</span>
+                  <span id="complete-score" class="complete-score-value">0</span>
+                </p>
+                <div class="complete-stats">
+                  <div class="stat-item">
+                    <span>Racer</span>
+                    <strong id="stat-player-name">Racer</strong>
+                  </div>
+                  <div class="stat-item">
+                    <span>Level / Attempt</span>
+                    <strong id="stat-level-attempt">Level 1 (#1)</strong>
+                  </div>
+                  <div class="stat-item">
+                    <span>Time</span>
+                    <strong id="stat-time">00:00</strong>
+                  </div>
+                  <div class="stat-item">
+                    <span>Max Speed</span>
+                    <strong id="stat-max-speed">0 KM/H</strong>
+                  </div>
+                  <div class="stat-item">
+                    <span>Avg Speed</span>
+                    <strong id="stat-avg-speed">0 KM/H</strong>
+                  </div>
+                  <div class="stat-item">
+                    <span>Collisions</span>
+                    <strong id="stat-collisions">0</strong>
+                  </div>
+                  <div class="stat-item stat-wide">
+                    <span>Wind Zones (T / H / C)</span>
+                    <strong id="stat-wind-zones">0 / 0 / 0</strong>
+                  </div>
+                </div>
+                <div class="pause-actions">
+                  <button type="button" id="btn-next-level" class="btn btn-primary btn-play-centered">
+                    Next Level &rarr;
+                  </button>
+                  <button type="button" id="btn-play-again" class="btn btn-secondary btn-play-centered">
+                    Retry Level
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-back"
+                    data-navigate="screen-home"
+                  >
+                    Main Menu
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Screen Footer Controls -->
+          <div class="game-actions">
+            <p class="game-phase-note">
+              Controls: Arrow Keys or WASD to drive &amp; steer &bull; Esc to pause.
+            </p>
+            <div class="game-buttons">
+              <button
+                type="button"
+                id="btn-restart-game"
+                class="btn btn-restart"
+              >
+                &#8635; Restart
+              </button>
+              <button
+                type="button"
+                class="btn btn-back"
+                data-navigate="screen-home"
+              >
+                &larr; Back to Menu
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -269,7 +628,7 @@
                   Sound Effects
                 </label>
                 <p class="setting-desc">
-                  Enable futuristic engine and wind audio cues (audio implementation coming in a later phase).
+                  Enable or mute futuristic music, engine, and wind audio.
                 </p>
               </div>
               <label class="switch">
@@ -281,6 +640,38 @@
                 />
                 <span class="switch-slider" aria-hidden="true"></span>
               </label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="setting-music-volume" class="setting-label">
+                  Music Volume
+                </label>
+                <p class="setting-desc">Adjust background electronic music level.</p>
+              </div>
+              <input
+                type="range"
+                id="setting-music-volume"
+                min="0"
+                max="100"
+                value="45"
+              />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="setting-sfx-volume" class="setting-label">
+                  Sound Effects Volume
+                </label>
+                <p class="setting-desc">Adjust engine, wind, collision, and UI sound levels.</p>
+              </div>
+              <input
+                type="range"
+                id="setting-sfx-volume"
+                min="0"
+                max="100"
+                value="65"
+              />
             </div>
 
             <div class="setting-row">
@@ -346,13 +737,79 @@
             <!-- Populated dynamically by js/main.js -->
           </div>
 
-          <div class="panel-actions">
+          <div class="panel-actions scores-actions">
+            <button
+              type="button"
+              id="btn-reset-stats"
+              class="btn btn-restart"
+            >
+              Reset Statistics
+            </button>
             <button
               type="button"
               class="btn btn-back"
               data-navigate="screen-home"
             >
               &larr; Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+      <!-- ==================== SCREEN 6: MY PROGRESS (Phase 21) ==================== -->
+      <section
+        id="screen-progress"
+        class="screen"
+        aria-labelledby="progress-heading"
+        hidden
+      >
+        <div class="panel sub-panel">
+          <div class="panel-header">
+            <h2 id="progress-heading" class="panel-title" tabindex="-1">
+              My Progress
+            </h2>
+            <p id="progress-player-subtitle" class="panel-subtitle">
+              Racer Profile &amp; Level Attempts
+            </p>
+          </div>
+          <div id="my-progress-content" class="scores-container"></div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-back" data-navigate="screen-home">
+              &larr; Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+      <!-- ==================== SCREEN 7: FINAL VICTORY & CONSOLIDATED SCOREBOARD (Phase 25) ==================== -->
+      <section
+        id="screen-victory"
+        class="screen"
+        aria-labelledby="victory-heading"
+        hidden
+      >
+        <div class="panel sub-panel garage-panel">
+          <div class="panel-header">
+            <div style="font-size:2.4rem;" aria-hidden="true">&#127942;</div>
+            <h2 id="victory-heading" class="panel-title" tabindex="-1">
+              GAME COMPLETED!
+            </h2>
+            <p id="victory-subtitle" class="panel-subtitle">
+              Congratulations! Thank you for playing Wind Racer!
+            </p>
+            <p class="panel-title" style="font-size:1.1rem;margin-top:0.25rem;">THE END</p>
+          </div>
+          <div id="victory-scoreboard-content" class="scores-container"></div>
+          <div class="panel-actions scores-actions">
+            <button type="button" id="btn-victory-play-again" class="btn btn-primary btn-play-centered">
+              Play Again
+            </button>
+            <button type="button" class="btn btn-secondary" data-navigate="screen-high-scores">
+              High Scores
+            </button>
+            <button type="button" class="btn btn-secondary" data-navigate="screen-progress">
+              My Progress
+            </button>
+            <button type="button" class="btn btn-back" data-navigate="screen-home">
+              Main Menu
             </button>
           </div>
         </div>
@@ -367,7 +824,16 @@
     </footer>
   </div>
 
-  <!-- Relative script path for GitHub Pages compatibility -->
+  <!-- Relative script paths for GitHub Pages compatibility -->
+  <script src="js/trackConfig.js" defer></script>
+  <script src="js/profileManager.js" defer></script>
+  <script src="js/audioManager.js" defer></script>
+  <script src="js/vehicleRenderer.js" defer></script>
+  <script src="js/windZoneManager.js" defer></script>
+  <script src="js/obstacleManager.js" defer></script>
+  <script src="js/collectibleManager.js" defer></script>
+  <script src="js/canvasRenderer.js" defer></script>
+  <script src="js/carController.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
