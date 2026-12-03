@@ -1501,7 +1501,44 @@ function renderExistingPlayers() {
   list.querySelectorAll("[data-player-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
       profileManager.selectPlayerById(btn.getAttribute("data-player-id"));
-      const playAgainVictoryBtn = document.getElementById("btn-victory-play-again");
+      const exportCsvBtn = document.getElementById("btn-export-csv");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => {
+      if (!profileManager || !profileManager.getConsolidatedSummary) return;
+      const summary = profileManager.getConsolidatedSummary();
+      if (!summary) return;
+      const lines = ["Level,Name,Vehicle,Attempts,Coins,BestTimeSec,Collisions,Boosters,Score,Status"];
+      for (let lvl = 1; lvl <= 5; lvl += 1) {
+        const l = summary.levels[lvl];
+        const cfg = LEVEL_CONFIG[lvl];
+        const done = l && l.completed > 0;
+        lines.push(
+          [
+            lvl,
+            cfg.name,
+            done ? l.vehicleUsed || "Thunder GT" : "-",
+            l ? l.attempts : 0,
+            done ? l.coinsCollected : 0,
+            done && l.bestTimeSec !== null ? l.bestTimeSec.toFixed(1) : "-",
+            done ? l.collisions : 0,
+            done ? l.boostersCollected : 0,
+            done ? l.bestScore : 0,
+            done ? "Completed" : "Incomplete",
+          ].join(",")
+        );
+      }
+      lines.push(`OVERALL,${summary.playerName},-,${summary.totalAttempts},${summary.totalCoins},${summary.totalTimeSec.toFixed(1)},${summary.totalCollisions},${summary.totalBoosters},${summary.overallScore},${summary.totalLevelsCompleted}/5`);
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wind-racer-scoreboard.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const playAgainVictoryBtn = document.getElementById("btn-victory-play-again");
   if (playAgainVictoryBtn) {
     playAgainVictoryBtn.addEventListener("click", () => {
       if (profileManager && profileManager.startNewJourney) {
@@ -1657,7 +1694,44 @@ function initPlayerProfileFlow() {
       }
       if (err) err.hidden = true;
       input.value = "";
-      const playAgainVictoryBtn = document.getElementById("btn-victory-play-again");
+      const exportCsvBtn = document.getElementById("btn-export-csv");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => {
+      if (!profileManager || !profileManager.getConsolidatedSummary) return;
+      const summary = profileManager.getConsolidatedSummary();
+      if (!summary) return;
+      const lines = ["Level,Name,Vehicle,Attempts,Coins,BestTimeSec,Collisions,Boosters,Score,Status"];
+      for (let lvl = 1; lvl <= 5; lvl += 1) {
+        const l = summary.levels[lvl];
+        const cfg = LEVEL_CONFIG[lvl];
+        const done = l && l.completed > 0;
+        lines.push(
+          [
+            lvl,
+            cfg.name,
+            done ? l.vehicleUsed || "Thunder GT" : "-",
+            l ? l.attempts : 0,
+            done ? l.coinsCollected : 0,
+            done && l.bestTimeSec !== null ? l.bestTimeSec.toFixed(1) : "-",
+            done ? l.collisions : 0,
+            done ? l.boostersCollected : 0,
+            done ? l.bestScore : 0,
+            done ? "Completed" : "Incomplete",
+          ].join(",")
+        );
+      }
+      lines.push(`OVERALL,${summary.playerName},-,${summary.totalAttempts},${summary.totalCoins},${summary.totalTimeSec.toFixed(1)},${summary.totalCollisions},${summary.totalBoosters},${summary.overallScore},${summary.totalLevelsCompleted}/5`);
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wind-racer-scoreboard.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const playAgainVictoryBtn = document.getElementById("btn-victory-play-again");
   if (playAgainVictoryBtn) {
     playAgainVictoryBtn.addEventListener("click", () => {
       if (profileManager && profileManager.startNewJourney) {
@@ -1709,6 +1783,43 @@ function initPlayerProfileFlow() {
       }
       restartGame();
       startRaceBtn.blur();
+    });
+  }
+
+  const exportCsvBtn = document.getElementById("btn-export-csv");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () => {
+      if (!profileManager || !profileManager.getConsolidatedSummary) return;
+      const summary = profileManager.getConsolidatedSummary();
+      if (!summary) return;
+      const lines = ["Level,Name,Vehicle,Attempts,Coins,BestTimeSec,Collisions,Boosters,Score,Status"];
+      for (let lvl = 1; lvl <= 5; lvl += 1) {
+        const l = summary.levels[lvl];
+        const cfg = LEVEL_CONFIG[lvl];
+        const done = l && l.completed > 0;
+        lines.push(
+          [
+            lvl,
+            cfg.name,
+            done ? l.vehicleUsed || "Thunder GT" : "-",
+            l ? l.attempts : 0,
+            done ? l.coinsCollected : 0,
+            done && l.bestTimeSec !== null ? l.bestTimeSec.toFixed(1) : "-",
+            done ? l.collisions : 0,
+            done ? l.boostersCollected : 0,
+            done ? l.bestScore : 0,
+            done ? "Completed" : "Incomplete",
+          ].join(",")
+        );
+      }
+      lines.push(`OVERALL,${summary.playerName},-,${summary.totalAttempts},${summary.totalCoins},${summary.totalTimeSec.toFixed(1)},${summary.totalCollisions},${summary.totalBoosters},${summary.overallScore},${summary.totalLevelsCompleted}/5`);
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wind-racer-scoreboard.csv";
+      a.click();
+      URL.revokeObjectURL(url);
     });
   }
 
