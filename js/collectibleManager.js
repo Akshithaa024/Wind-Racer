@@ -9,8 +9,8 @@
 
 (function attachCollectibleManager(global) {
   const WindRacer = (global.WindRacer = global.WindRacer || {});
-  const OBJECT_GAP_SEC = Object.freeze({ 1: 5, 2: 5, 3: 4, 4: 4, 5: 3 });
-  const ROW_SPACING = 380;
+  const OBJECT_GAP_SEC = Object.freeze({ 1: 6, 2: 6, 3: 5, 4: 5, 5: 4 });
+  const ROW_SPACING = 840;
 
   function create() {
     const cfg = WindRacer.TrackConfig;
@@ -72,7 +72,7 @@
 
       const currentSpeedPx = carState && Number.isFinite(carState.speed) ? carState.speed : 0;
       const gapSec = OBJECT_GAP_SEC[currentLevel] || 4;
-      const effectiveSpacing = Math.max(720, currentSpeedPx * gapSec);
+      const effectiveSpacing = Math.max(840, currentSpeedPx * gapSec);
 
       while (nextWorldY + safeScroll > -effectiveSpacing) {
         spawnRow(nextWorldY);
