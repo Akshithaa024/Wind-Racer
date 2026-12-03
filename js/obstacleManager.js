@@ -23,8 +23,8 @@
   });
 
   const TYPES = ["barrier", "cone", "debris"];
-  const OBSTACLE_GAP_SEC = Object.freeze({ 1: 8, 2: 7, 3: 6, 4: 5, 5: 4 });
-  const ROW_SPACING = 480;
+  const OBSTACLE_GAP_SEC = Object.freeze({ 1: 9, 2: 8, 3: 7, 4: 6, 5: 5 });
+  const ROW_SPACING = 1050;
   const COOLDOWN_SEC = 0.9;
   const SHAKE_SEC = 0.25;
   const WARNING_SEC = 1.25;
@@ -157,7 +157,7 @@
 
       const currentSpeedPx = carState && Number.isFinite(carState.speed) ? carState.speed : 0;
       const gapSec = OBSTACLE_GAP_SEC[currentLevel] || 6;
-      const effectiveSpacing = Math.max(900, currentSpeedPx * gapSec);
+      const effectiveSpacing = Math.max(1050, currentSpeedPx * gapSec);
 
       // Spawn new rows ahead of the visible track
       while (nextRowWorldY + safeScroll > -effectiveSpacing) {
