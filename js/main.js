@@ -967,6 +967,18 @@ function initDifficultySelection() {
     });
   }
 
+  const fsBtn = document.getElementById("btn-fullscreen");
+  if (fsBtn) {
+    fsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+      fsBtn.blur();
+    });
+  }
+
   const restartBtn = document.getElementById("btn-restart-game");
   if (restartBtn) {
     restartBtn.addEventListener("click", () => {
