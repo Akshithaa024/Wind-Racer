@@ -14,4 +14,4 @@ Because automated browser/Node runners are not available in this terminal enviro
 4. Tailwind boost, headwind slowdown, crosswind lateral push, and obstacle collision feedback.
 5. High-score persistence across page refresh, `NEW HIGH SCORE!` badge, and **Reset Statistics**.
 6. Web Audio API music, engine pitch, wind whooshes, collision thud, and volume/mute controls.
-7. Phase 21: Welcome START screen, mandatory player name registration, Switch Player / Rename, My Progress screen, `START RACE` pre-race overlay, and unique visual/weather themes across Levels 1–5.
+7. Phase 21–25: Welcome START screen, mandatory player name registration, Vehicle Selection Garage (5 vehicles), My Progress, `START RACE` overlay, cream-based light theme, expanded 840px track, speed-aware object spacing (`1050px` obstacles / `840px` collectibles), and Final Victory consolidated scoreboard (`tests/logicTests.html`).
